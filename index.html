@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ahorcado: Historia de la Danza y Folclore Mexicano</title>
+
+<style>
+body{
+    font-family:'Trebuchet MS', sans-serif;
+    background: linear-gradient(135deg,#8B0000,#C0392B,#F39C12);
+    color:white;
+    text-align:center;
+    margin:0;
+    padding:20px;
+}
+
+h1{
+    font-size:2.5em;
+    text-shadow:2px 2px 5px black;
+}
+
+.contenedor{
+    max-width:1000px;
+    margin:auto;
+    background:rgba(255,255,255,0.15);
+    padding:20px;
+    border-radius:20px;
+    box-shadow:0 0 15px black;
+}
+
+#palabra{
+    font-size:40px;
+    letter-spacing:12px;
+    margin:20px;
+    font-weight:bold;
+}
+
+#mensaje{
+    font-size:22px;
+    margin:15px;
+    color:#FFD700;
+}
+
+#teclado{
+    margin-top:20px;
+}
+
+button{
+    width:45px;
+    height:45px;
+    margin:4px;
+    border:none;
+    border-radius:8px;
+    font-size:18px;
+    font-weight:bold;
+    cursor:pointer;
+    background:white;
+}
+
+button:hover{
+    background:#FFD700;
+}
+
+button:disabled{
+    background:gray;
+    color:white;
+}
+
+.info{
+    display:flex;
+    justify-content:center;
+    gap:40px;
+    font-size:22px;
+    margin:15px;
+    flex-wrap:wrap;
+}
+
+canvas{
+    background:white;
+    border-radius:10px;
+    margin:15px;
+}
+
+#resultadoFinal{
+    font-size:28px;
+    font-weight:bold;
+    color:#00FF7F;
+    margin-top:20px;
+}
+</style>
+</head>
+<body>
+
+<div class="contenedor">
+
+<h1>💃 Ahorcado de la Danza Mexicana 🕺</h1>
+
+<div class="info">
+    <div>⭐ Puntos: <span id="puntos">0</span></div>
+    <div>❌ Letras incorrectas: <span id="errores">0</span></div>
+    <div>🎯 Palabra: <span id="numeroPalabra">1</span> / 10</div>
+</div>
+
+<canvas id="canvas" width="250" height="250"></canvas>
+
+<div id="palabra"></div>
+
+<div id="mensaje"></div>
+
+<div id="teclado"></div>
+
+<div id="resultadoFinal"></div>
+
+</div>
+
+<script>
+
+const palabras = [
+"JARABE",
+"FOLCLORE",
+"HUAPANGO",
+"MARIACHI",
+"SONJAROCHO",
+"DANZA",
+"BALLET",
+"RITUAL",
+"MITOTE",
+"ZAPATEADO"
+];
+
+let indicePalabra = 0;
+let palabraActual = palabras[indicePalabra];
+let letrasAdivinadas = [];
+let puntos = 0;
+let errores = 0;
+let partesAhorcado = 0;
+let juegoTerminado = false;
+
+const palabraDiv = document.getElementById("palabra");
+const mensajeDiv = document.getElementById("mensaje");
+const tecladoDiv = document.getElementById("teclado");
+
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+function dibujarBase(){
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(20,230);
+    ctx.lineTo(180,230);
+    ctx.moveTo(60,230);
+    ctx.lineTo(60,20);
+    ctx.lineTo(150,20);
+    ctx.lineTo(150,50);
+    ctx.stroke();
+}
+
+dibujarBase();
+
+function mostrarPalabra(){
+    palabraDiv.innerHTML = palabraActual
+    .split("")
+    .map(letra =>
+        letrasAdivinadas.includes(letra) ? letra : "_"
+    )
+    .join(" ");
+}
+
+function crearTeclado(){
+
+    tecladoDiv.innerHTML = "";
+
+    "ABCDEFGHIJKLMNÑOPQRSTUVWXYZ".split("").forEach(letra => {
+
+        let btn = document.createElement("button");
+        btn.textContent = letra;
+
+        btn.addEventListener("click", () => {
+            manejarLetra(letra);
+            btn.disabled = true;
+        });
+
+        tecladoDiv.appendChild(btn);
+    });
+}
+
+function manejarLetra(letra){
+
+    if(juegoTerminado) return;
+
+    if(palabraActual.includes(letra)){
+
+        letrasAdivinadas.push(letra);
+
+        mostrarPalabra();
+
+        if(
+            palabraActual
+            .split("")
+            .every(l => letrasAdivinadas.includes(l))
+        ){
+
+            puntos += 10;
+            document.getElementById("puntos").textContent = puntos;
+
+            mensajeDiv.innerHTML =
+            "✅ ¡Palabra correcta! +10 puntos";
+
+            setTimeout(siguientePalabra,1000);
+        }
+
+    }else{
+
+        errores++;
+        partesAhorcado++;
+
+        document.getElementById("errores").textContent = errores;
+
+        dibujarAhorcado();
+
+        if(partesAhorcado >= 6){
+
+            finalizarJuego(false);
+        }
+    }
+}
+
+function siguientePalabra(){
+
+    indicePalabra++;
+
+    if(indicePalabra >= palabras.length){
+
+        finalizarJuego(true);
+        return;
+    }
+
+    palabraActual = palabras[indicePalabra];
+    letrasAdivinadas = [];
+
+    document.getElementById("numeroPalabra").textContent =
+    indicePalabra + 1;
+
+    mostrarPalabra();
+}
+
+function dibujarAhorcado(){
+
+    switch(partesAhorcado){
+
+        case 1:
+            ctx.beginPath();
+            ctx.arc(150,70,20,0,Math.PI*2);
+            ctx.stroke();
+            break;
+
+        case 2:
+            ctx.beginPath();
+            ctx.moveTo(150,90);
+            ctx.lineTo(150,150);
+            ctx.stroke();
+            break;
+
+        case 3:
+            ctx.beginPath();
+            ctx.moveTo(150,110);
+            ctx.lineTo(120,130);
+            ctx.stroke();
+            break;
+
+        case 4:
+            ctx.beginPath();
+            ctx.moveTo(150,110);
+            ctx.lineTo(180,130);
+            ctx.stroke();
+            break;
+
+        case 5:
+            ctx.beginPath();
+            ctx.moveTo(150,150);
+            ctx.lineTo(120,190);
+            ctx.stroke();
+            break;
+
+        case 6:
+            ctx.beginPath();
+            ctx.moveTo(150,150);
+            ctx.lineTo(180,190);
+            ctx.stroke();
+            break;
+    }
+}
+
+function finalizarJuego(ganador){
+
+    juegoTerminado = true;
+
+    document.querySelectorAll("button")
+    .forEach(btn => btn.disabled = true);
+
+    if(ganador){
+
+        document.getElementById("resultadoFinal").innerHTML =
+        `🏆 ¡Juego completado!<br>
+        Puntos obtenidos: ${puntos}<br>
+        Letras incorrectas: ${errores}`;
+
+    }else{
+
+        document.getElementById("resultadoFinal").innerHTML =
+        `☠️ El ahorcado se completó.<br>
+        Juego terminado.<br>
+        Puntos obtenidos: ${puntos}<br>
+        Letras incorrectas: ${errores}`;
+    }
+
+    mensajeDiv.innerHTML =
+    "El juego ha finalizado y no puede reiniciarse.";
+}
+
+mostrarPalabra();
+crearTeclado();
+
+</script>
+
+</body>
+</html>
